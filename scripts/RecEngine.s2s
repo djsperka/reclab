@@ -608,7 +608,7 @@ proc CreateSampleConfiguration()
     ' We will simply use the exact same variables (recTrodeChannel%[], etc.) to assign these as regular trodes
     for i% := 17 to (recNLFPs%+16) do  'So if there's only 1 LFP, we take the info from index 17...etc.
         SampleWaveform(recTrodeChannel%[i%],recTrodePort%[i%], sampleRate%); 'channel#, port#, and "ideal" sampling rate
-        thisTrodeString$ := "LFP " + Str$(18-i%);
+        thisTrodeString$ := "LFP " + Str$(i%-16);
         SampleTitle$(recTrodeChannel%[i%], thisTrodeString$); 'name Channel with LFP 1-4
         SampleComment$(recTrodeChannel%[i%], thisTrodeString$); 'and comment Channel with LFP 1-4
         'We will leave this entirely unfiltered
