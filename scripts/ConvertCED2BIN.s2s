@@ -34,7 +34,8 @@ endif;
 
 
 'Find channels to export, will fill nChanFound% and chanToExport%[]
-for i% := 3 to 23 do
+'for i% := 3 to 23 do
+for i% := 3 to 19 do 'channels 20-23 are now LFPs, we do NOT want those in the binary
     AddChanIfPresent(i%);
 next
 

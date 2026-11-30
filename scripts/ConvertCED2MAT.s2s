@@ -93,7 +93,11 @@ endif
 'spot.  Hopefully that prevents me (or anybody else) from messing this up.
 if dropWFs%+doRealTimeBoilermaker% = 0 then  'New!  Now we have an option to skip huge WF channels
     for i% := 3 to 23 do
-        ChanTitle$(i%,"Trode_"+Str$(i%-2));  'Change chan title to be 1 to 21, if present
+        if i% < 20 then  'now, channel 20 and up are reserved for LFPs
+            ChanTitle$(i%,"Trode_"+Str$(i%-2));  'Change chan title to be Trode 1 to 17, if present
+        else
+            ChanTitle$(i%,"LFP_"+Str$(i%-19));  'Change chan title to be LFP 1 to 4, if present
+        endif
         AddChanIfPresent(i%);
     next
 endif
