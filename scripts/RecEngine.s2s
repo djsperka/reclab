@@ -333,7 +333,7 @@ func SetTrodeChannels()
     'by an adjustment to ensure that channel numbers for electrodes begin at 3 and extend as high as 23.  Currently the value of
     'chanAdjust% is 0, because electrode *ports* also begin at 3, but this could change in the future.  Don't break the conversion!
     var firstElectrodePort% := 3;  'first electrode is on Port 3 (no eyetracking)
-   '%var firstElectrodePort% := 5;  'first electrode is on Port 3 (eyetracking)  'we have to figure out an electrode configuration convention if eyetracking is implemented
+   '%var firstElectrodePort% := 5;  'first electrode is on Port 3 (eyetracking)  'we have to figure out an electrode configuration convention if eyetracking is implemented; bro, eyetracking will never be implemented
     var chanAdjust% := 0;
     'var chanAdjust% := 2;  'Adjusts channel number to start at 3 if ports are moved for eye tracking, as 3 is expected starting port for electrodes
     
@@ -584,7 +584,7 @@ proc CreateSampleConfiguration()
     
     ' Set up recording electrodes
     for i% := 0 to recNElectrodes%-1 do  'if recNElectrodes% is 0, this gloriously does nothing with no error!
-        'SampleWaveform instead of WaveMark --> will have to filter but then we get LFP data too, which may be pretty cool!
+        'SampleWaveform instead of WaveMark --> will have to filter but then we get LFP data too, which may be pretty cool!  LOL, except the filter was set with WAY too high of a low-pass cutoff to get any LFP!
         SampleWaveform(recTrodeChannel%[i%],recTrodePort%[i%], sampleRate%); 'channel#, port#, and "ideal" sampling rate
         thisTrodeString$ := "Trode " + Str$(recTrodePosition%[i%]);
         SampleTitle$(recTrodeChannel%[i%], thisTrodeString$); 'name Channel with actual trode position #
@@ -598,6 +598,22 @@ proc CreateSampleConfiguration()
             SampleProcess(recTrodeChannel%[i%],0,2,0,4,300,10000);
         endif
     next;
+    
+    ' Set up LFP electrodes, for now this will be limited to 4 LFPs (presumably 1 per tetrode)
+    ' We only have five channels available on the hardware, so this limit is only one short of 
+    ' what is possible anyway.
+    ' There will be a one-channel/port gap between the final tetrode and the first LFP channel/port,
+    ' this is not strictly necessary but currently there is a mess of cabling obstructing port 19
+    ' (first available port after 4-tetrode array is all plugged in) so it will just be easier anyway
+    ' We will simply use the exact same variables (recTrodeChannel%[], etc.) to assign these as regular trodes
+    for i% := 17 to (recNLFPs%+16) do  'So if there's only 1 LFP, we take the info from index 17...etc.
+        SampleWaveform(recTrodeChannel%[i%],recTrodePort%[i%], sampleRate%); 'channel#, port#, and "ideal" sampling rate
+        thisTrodeString$ := "LFP " + Str$(18-i%);
+        SampleTitle$(recTrodeChannel%[i%], thisTrodeString$); 'name Channel with LFP 1-4
+        SampleComment$(recTrodeChannel%[i%], thisTrodeString$); 'and comment Channel with LFP 1-4
+        'We will leave this entirely unfiltered
+    next
+    
     
     ' NOTE: wavemark channels must be b/w 1-100    
     'Actual sampling rate may vary! (constrained by hardware)

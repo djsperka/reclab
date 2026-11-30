@@ -586,46 +586,48 @@ func RecExpSelectDialog%()
     
     ' Generate the dialog
     
-    DlgCreate("Experiment Selection Dialog",0,0,52,20);
+    DlgCreate("Experiment Selection Dialog",0,0,52,21);
     
-    DlgGroup("Experimental Details", 1,1,50,8);
+    DlgGroup("Experimental Details", 1,1,50,9);
     DlgString(1,"Monkey Name",10,"",17,2);  'currently no "legal" specified, meaning all characters OK
     DlgText("File suffix letter",32,2); DlgString(2,"|e.g., a,b,c,d...",2,"",46,2);  'currently no "legal" specified, meaning all characters OK; max 2chars
     DlgInteger(3,"Number of electrodes (0 for behavioral)",-1,21,0,3); 
     DlgCheck(4,"Add Electrode Filter?",2,4);
     DlgList(5,22,probeArr$[],10,0,4);  
     DlgInteger(6,"Number of BAKs",0,5,0,5);  'Increased legal number of BAKs to 5, this may be silly but with the new box we have that many available ports, save 2 at end for future
-    DlgList(7,"Speaker array, first (left) PA4",spkArr1$[],10,0,6);
-    DlgList(8,"Speaker array, second (right) PA4",spkArr2$[],10,0,7);
+    DlgInteger(7,"Number of LFPs",0,4,0,6);  'We will only allow four LFP channels
     
-    DlgGroup("Experiments", 1,9,50,6);
+    DlgList(8,"Speaker array, first (left) PA4",spkArr1$[],10,0,7);
+    DlgList(9,"Speaker array, second (right) PA4",spkArr2$[],10,0,8);
+    
+    DlgGroup("Experiments", 1,10,50,6);
     DlgButton(0,"         Quit         ");
     DlgButton(1,"          OK          ");
-    DlgButton(recExpSearchButton%,    "              Search              ", RecExpSearchDialog%, 2, 10);
-    DlgButton(recExpCharButton%,      "      Characterization      ",       RecExpCharDialog%, 2, 11);
-    DlgButton(recExpAMDiscButton%,    "            AM Disc.           ",    RecExpAMDiscDialog%, 26, 10);
-    DlgButton(recExpSpaceDisButton%,  "          Space Disc          ",     RecExpSpaceDisDialog%, 26, 11);
-    DlgButton(recExpCueingButton%,    "             Cueing             ",   RecExpCueingDialog%, 26, 12);
-    DlgButton(recExpJoyTrnButton%,    " Joy Train (no stimulus)  ",         RecJoyTrainDialog%, 2, 12); 'will go under FRA button '*jao
-    DlgButton(recExpAudiogramButton%, "           Audiogram           ",    RecAudiogramDialog%, 2, 13);  
-    DlgButton(recExpStereoDisButton%, "     Stereo Distractor     ",        RecExpStereoDisDialog%, 26, 13);
-    DlgButton(recExpLongToneButton%,  "           Long Tone           ",    RecLongToneDialog%, 2, 14); 
-    DlgButton(recExpOneStimDiscrimButton%,  "     One Stim Discrim     ",   RecExpOneStimDiscrimDialog%, 26, 14); 
+    DlgButton(recExpSearchButton%,    "              Search              ", RecExpSearchDialog%, 2, 11);
+    DlgButton(recExpCharButton%,      "      Characterization      ",       RecExpCharDialog%, 2, 12);
+    DlgButton(recExpAMDiscButton%,    "            AM Disc.           ",    RecExpAMDiscDialog%, 26, 11);
+    DlgButton(recExpSpaceDisButton%,  "          Space Disc          ",     RecExpSpaceDisDialog%, 26, 12);
+    DlgButton(recExpCueingButton%,    "             Cueing             ",   RecExpCueingDialog%, 26, 13);
+    DlgButton(recExpJoyTrnButton%,    " Joy Train (no stimulus)  ",         RecJoyTrainDialog%, 2, 13); 'will go under FRA button '*jao
+    DlgButton(recExpAudiogramButton%, "           Audiogram           ",    RecAudiogramDialog%, 2, 14);  
+    DlgButton(recExpStereoDisButton%, "     Stereo Distractor     ",        RecExpStereoDisDialog%, 26, 14);
+    DlgButton(recExpLongToneButton%,  "           Long Tone           ",    RecLongToneDialog%, 2, 15); 
+    DlgButton(recExpOneStimDiscrimButton%,  "     One Stim Discrim     ",   RecExpOneStimDiscrimDialog%, 26, 15); 
     
     'DlgGroup("Change Timing/Reward Parameters", 1,13,50,2);
-    DlgButton(recExpTimingRewardButton%, "   Timing/Reward    ", RecExpTimingRewardDialog%, 2, 8);
-    DlgButton(recLeverJoystickButton%, levText$, RecExpLeverJoystickDialog%, 30, 8);
+    DlgButton(recExpTimingRewardButton%, "   Timing/Reward    ", RecExpTimingRewardDialog%, 2, 9);
+    DlgButton(recLeverJoystickButton%, levText$, RecExpLeverJoystickDialog%, 30, 9);
     
-    DlgCheck(9,"Shuffle Stimuli",2,15);
-    DlgCheck(10,"Turn Off Reward",2,16);
-    DlgList(11,"Audio play rate (Hz)",fsPlayArr$[],10,0,17);
-    DlgList(12,"Electrode sampling rate (Hz)",fsArr$[],11,0,18);
+    DlgCheck(10,"Shuffle Stimuli",2,16);
+    DlgCheck(11,"Turn Off Reward",2,17);
+    DlgList(12,"Audio play rate (Hz)",fsPlayArr$[],10,0,18);
+    DlgList(13,"Electrode sampling rate (Hz)",fsArr$[],11,0,19);
     
     
     DlgAllow(0xffff, 0, RecExpSelectDialogChanged%);
     
     ' Show the dialog. 
-    i%:=DlgShow(recMonkPrefix$,blockTag$,recNElectrodes%,recAddFilter%,recProbeArrayIndex%,recNBAKs%,recSpeakerArrayIndex%,
+    i%:=DlgShow(recMonkPrefix$,blockTag$,recNElectrodes%,recAddFilter%,recProbeArrayIndex%,recNBAKs%,recNLFPs%,recSpeakerArrayIndex%,
     recSpeakerArrayIndex2%,recShuffle%,recTurnOffReward%,recExpSelectPlayRateIndex%,recExpSelectSamplingRateIndex%); 
     
     ' If user hit OK then save parameters (and return 1). 
@@ -4577,7 +4579,8 @@ proc RecExpSelectDialogGetParams()
     
     recShuffle% := GetIntRegistryValue%(key$, "Shuffle", recShuffle%); 
     recTurnOffReward% := GetIntRegistryValue%(key$, "TurnOffReward", recTurnOffReward%); 
-    recNBAKs% := GetIntRegistryValue%(key$, "NBAKs", recNBAKs%);    
+    recNBAKs% := GetIntRegistryValue%(key$, "NBAKs", recNBAKs%);   
+    recNLFPs% := GetIntRegistryValue%(key$, "NLFPs", recNLFPs%);
     recExpSelectSamplingRateIndex% := GetIntRegistryValue%(key$, "SampRateIndex", recExpSelectSamplingRateIndex%);
     recExpSelectPlayRateIndex% := GetIntRegistryValue%(key$, "PlayRateIndex", recExpSelectPlayRateIndex%);
     recAddFilter% := GetIntRegistryValue%(key$, "AddFilter", recAddFilter%);
@@ -4602,6 +4605,7 @@ proc RecExpSelectDialogSaveParams()
     SetIntRegistryValue(key$, "Shuffle", recShuffle%); 
     SetIntRegistryValue(key$, "TurnOffReward", recTurnOffReward%);
     SetIntRegistryValue(key$, "NBAKs", recNBAKs%);
+    SetIntRegistryValue(key$, "NLFPs", recNLFPs%);
     SetIntRegistryValue(key$, "SampRateIndex", recExpSelectSamplingRateIndex%);
     SetIntRegistryValue(key$, "PlayRateIndex", recExpSelectPlayRateIndex%);
     SetIntRegistryValue(key$, "AddFilter", recAddFilter%);
