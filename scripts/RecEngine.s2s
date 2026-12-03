@@ -4428,12 +4428,18 @@ func IdleLoop%()
                     SafeSampleKey("v");  'turn off house LED
                 endif;
                 recDelayIntervalInterrupt% := 1;
-            case inTrialInit% <> 1 and recCEDIsPresent% = 1  and recActive% = 1 then
+            case inTrialInit% <> 1 and recCEDIsPresent% = 1 and recActive% = 1 and recTrialInitReward% = 1 and recExpToRun% = recExpOneStimDiscrimButton% then
+                'This is a "false alarm" immediately following the trial init reward, we cannot tolerate this behavior!  So this must initiate a timeout
+                RecLogStatus("DelayInterval", "Interrupt during delay.");
+                SafeSampleKey("S");  'turn off LED, must respect init reward lockout
+                ChangeStateTo(stateFalsePositive%);  'And give a timeout
+                recDelayIntervalInterrupt% := 1;
+            case inTrialInit% <> 1 and recCEDIsPresent% = 1 and recActive% = 1 then
                 'for all other experiments we are generous and treat this as a slip
                 RecLogStatus("DelayInterval", "Interrupt during delay.");
                 SafeSampleKey("S");  'turn off LED, must respect init reward lockout
                 ChangeStateTo(stateDetermineRewardType%);  'no interrupt penalty, it's probably a slip, just start over, trial already loaded
-                tNextTrial := tNow;
+                tNextTrial := tNow + recITI;  'But DO put an ITI in there
                 recDelayIntervalInterrupt% := 1;
             case tNow - tStateStart >= recDelayIntervalTime then
                 RecLogStatus("DelayInterval", "Delay done.");
